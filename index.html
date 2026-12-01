@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIDIN | AI Inventory & Demand Intelligence</title>
+<link rel="icon" href="assets/favicon.ico">
+<style>
+:root{--gold:#d4af37;--cyan:#4fd1c5;--violet:#8b5cf6;--muted:#93a3bd;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#e8edf7;background:radial-gradient(1200px 600px at 10% -10%,rgba(79,209,197,.12),transparent 60%),radial-gradient(1000px 600px at 100% 0%,rgba(139,92,246,.12),transparent 55%),#070b16}
+nav{position:sticky;top:14px;z-index:50;margin:14px 5vw 0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 20px;border-radius:999px;backdrop-filter:blur(18px);background:rgba(13,20,36,.7);border:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center;font-weight:700}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--violet));display:grid;place-items:center;color:#0a1020;font-weight:800}
+.links{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.links a,.links button{color:#cdd8ea;text-decoration:none;padding:9px 16px;border-radius:999px;font-size:.88rem;transition:.25s;background:none;border:0;font-family:inherit;cursor:pointer}
+.links a:hover,.links button:hover{background:linear-gradient(135deg,var(--gold),#b8860b);color:#0a1020}
+.links .upload-btn{border:1px solid rgba(212,175,55,.55);color:var(--gold)}
+a:focus-visible,button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+section{padding:90px 5vw 30px;max-width:1300px;margin:auto}
+.eyebrow{color:var(--gold);letter-spacing:.25em;font-size:.75rem;font-weight:700}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.05;margin:.5rem 0}
+h2{font-size:2rem;margin:.3rem 0 1.2rem}
+.grad{background:linear-gradient(90deg,var(--gold),var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);max-width:720px;font-size:1.08rem;line-height:1.6}
+.cta{display:inline-block;margin-top:26px;padding:15px 28px;border-radius:999px;background:linear-gradient(135deg,var(--gold),#b8860b);color:#0a1020;font-weight:700;text-decoration:none;border:0;font-family:inherit;font-size:1rem;cursor:pointer}
+.cta.ghost{background:none;color:var(--gold);border:1px solid rgba(212,175,55,.55);margin-left:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:26px;transition:.3s}
+.card:hover{transform:translateY(-5px);border-color:rgba(212,175,55,.5)}
+.card p{color:var(--muted);line-height:1.6}
+.card code,.lead code{color:var(--cyan);font-size:.9em}
+.card ul{margin:.4rem 0 0;padding-left:1.1rem;color:var(--muted);line-height:1.7}
+footer{margin-top:80px;padding:28px 5vw;border-top:1px solid rgba(255,255,255,.08);text-align:center;color:var(--muted)}
+.footer-brand strong{display:block;color:var(--gold);letter-spacing:.25em;font-size:1.3rem}
+.footer-brand span{font-size:.7rem;letter-spacing:.2em}
+
+/* Data sidebar */
+.scrim{position:fixed;inset:0;background:rgba(3,6,14,.6);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:90}
+.scrim.open{opacity:1;visibility:visible}
+#data-panel{position:fixed;top:0;left:0;bottom:0;width:min(380px,92vw);z-index:100;background:linear-gradient(180deg,#0a1020,#0b1326);border-right:1px solid var(--line);padding:22px 20px 28px;overflow-y:auto;transform:translateX(-100%);visibility:hidden;transition:transform .3s ease,visibility .3s}
+#data-panel.open{transform:none;visibility:visible}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.panel-head h2{font-size:1.25rem;margin:0}
+.close{background:none;border:1px solid var(--line);color:#cdd8ea;width:36px;height:36px;border-radius:50%;font-size:1.2rem;cursor:pointer}
+.panel-note{color:var(--muted);font-size:.84rem;line-height:1.5;margin:0 0 18px}
+.slot{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;background:rgba(255,255,255,.03)}
+.slot h3{margin:0 0 2px;font-size:.98rem}
+.slot .req{color:var(--muted);font-size:.78rem;margin:0 0 10px}
+.drop{display:block;border:1px dashed rgba(212,175,55,.5);border-radius:12px;padding:14px;text-align:center;color:#cdd8ea;font-size:.86rem;cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{background:rgba(212,175,55,.08);border-color:var(--gold)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+.status{font-size:.8rem;line-height:1.5;margin-top:10px;color:var(--muted)}
+.status.ok{color:var(--cyan)}
+.status.bad{color:#f87171}
+.tpl{font-size:.78rem;color:var(--gold);background:none;border:0;padding:0;margin-top:8px;cursor:pointer;font-family:inherit;text-decoration:underline}
+.preview{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+.preview table{border-collapse:collapse;font-size:.72rem;width:100%}
+.preview th,.preview td{padding:5px 8px;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.06)}
+.preview th{color:var(--gold);font-weight:600}
+.panel-foot{color:var(--muted);font-size:.78rem;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:760px){.links a{display:none}.cta.ghost{margin:12px 0 0}}
+</style>
+</head>
+<body>
+
+<aside id="data-panel" aria-label="Upload your data" aria-hidden="true">
+  <div class="panel-head">
+    <h2>Your data</h2>
+    <button class="close" id="close-panel" aria-label="Close data panel">&times;</button>
+  </div>
+  <p class="panel-note">Choose your CSV files to check their columns and preview the rows. Files are read in your browser and are not uploaded anywhere. Run the AIDIN app to analyze them.</p>
+
+  <div class="slot" data-kind="demand">
+    <h3>Demand history</h3>
+    <p class="req">Required: date, product, quantity</p>
+    <label class="drop">Drop a CSV here or choose a file<input type="file" accept=".csv,text/csv"></label>
+    <div class="status" aria-live="polite"></div>
+    <div class="preview" hidden></div>
+    <button class="tpl" type="button">Download template</button>
+  </div>
+
+  <div class="slot" data-kind="inventory">
+    <h3>Inventory snapshot</h3>
+    <p class="req">Required: product, on hand</p>
+    <label class="drop">Drop a CSV here or choose a file<input type="file" accept=".csv,text/csv"></label>
+    <div class="status" aria-live="polite"></div>
+    <div class="preview" hidden></div>
+    <button class="tpl" type="button">Download template</button>
+  </div>
+
+  <div class="slot" data-kind="suppliers">
+    <h3>Suppliers (optional)</h3>
+    <p class="req">Required: supplier, OTIF, average lead time</p>
+    <label class="drop">Drop a CSV here or choose a file<input type="file" accept=".csv,text/csv"></label>
+    <div class="status" aria-live="polite"></div>
+    <div class="preview" hidden></div>
+    <button class="tpl" type="button">Download template</button>
+  </div>
+
+  <p class="panel-foot">Run <code>streamlit run app.py</code>, then upload the same files from the app sidebar to get forecasts, reorder recommendations, and simulations.</p>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<nav>
+  <div class="brand"><div class="logo">AI</div>AIDIN</div>
+  <div class="links">
+    <a href="#platform">Platform</a>
+    <a href="#capabilities">Capabilities</a>
+    <a href="#simulation">Simulation</a>
+    <a href="#your-data">Your data</a>
+    <a href="#deploy">Deploy</a>
+    <button class="upload-btn" type="button" data-open-panel aria-controls="data-panel" aria-expanded="false">Upload CSV</button>
+  </div>
+</nav>
+
+<section id="platform">
+  <div class="eyebrow">AI-DRIVEN SUPPLY CHAIN PLATFORM</div>
+  <h1>Inventory intelligence<br><span class="grad">built for decisive operations</span></h1>
+  <p class="lead">Demand forecasting, replenishment optimization, supplier intelligence, disruption simulation, and agentic procurement in one platform.</p>
+  <a class="cta" href="#capabilities">Explore</a><button class="cta ghost" type="button" data-open-panel>Upload your CSV</button>
+</section>
+
+<section id="capabilities">
+  <h2>Capabilities</h2>
+  <div class="grid">
+    <div class="card"><h3>Demand Forecasting</h3><p>Ensemble ML with seasonality and confidence bands.</p></div>
+    <div class="card"><h3>Replenishment</h3><p>Dynamic safety stock, reorder points, and PO recommendations.</p></div>
+    <div class="card"><h3>Supplier Intelligence</h3><p>OTIF, lead-time, quality, and cost scoring.</p></div>
+  </div>
+</section>
+
+<section id="simulation">
+  <h2>Simulation Engine</h2>
+  <div class="grid">
+    <div class="card"><h3>Digital Twin</h3><p>Model demand spikes, supplier delays, and capacity limits.</p></div>
+    <div class="card"><h3>Scenario Lab</h3><p>Compare baseline and stressed outcomes.</p></div>
+  </div>
+</section>
+
+<section id="your-data">
+  <h2>Bring your own data</h2>
+  <p class="lead">Upload CSV files from the sidebar in the app. Column names are detected automatically and can be remapped.</p>
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><h3>Demand history</h3><p><code>date</code>, <code>product</code>, <code>quantity</code></p><p>Optional: <code>forecast</code></p></div>
+    <div class="card"><h3>Inventory snapshot</h3><p><code>product</code>, <code>on_hand</code></p><p>Optional: reorder point, safety stock, unit cost, supplier, lead time. Anything missing is estimated from your demand history.</p></div>
+    <div class="card"><h3>Suppliers</h3><p><code>supplier</code>, <code>otif</code>, <code>avg_lead_time</code></p><p>Optional: quality score, cost index.</p></div>
+  </div>
+</section>
+
+<section id="deploy">
+  <h2>Deploy</h2>
+  <p class="lead">Run <code>streamlit run app.py</code> or deploy to Streamlit Community Cloud.</p>
+</section>
+
+<footer>
+  <div class="footer-brand">
+    <strong>AIDIN</strong>
+    <span>INVENTORY INTELLIGENCE</span>
+  </div>
+  <p>Designed and Developed by Mohamed Riyaz S.</p>
+</footer>
+
+<script>
+(function(){
+  var panel=document.getElementById('data-panel'),scrim=document.getElementById('scrim');
+  var openers=document.querySelectorAll('[data-open-panel]'),lastFocus=null;
+
+  function openPanel(){lastFocus=document.activeElement;panel.classList.add('open');scrim.classList.add('open');panel.setAttribute('aria-hidden','false');openers.forEach(function(b){b.setAttribute('aria-expanded','true')});panel.querySelector('.close').focus()}
+  function closePanel(){panel.classList.remove('open');scrim.classList.remove('open');panel.setAttribute('aria-hidden','true');openers.forEach(function(b){b.setAttribute('aria-expanded','false')});if(lastFocus)lastFocus.focus()}
+  openers.forEach(function(b){b.addEventListener('click',openPanel)});
+  document.getElementById('close-panel').addEventListener('click',closePanel);
+  scrim.addEventListener('click',closePanel);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))closePanel()});
+
+  var SPEC={
+    demand:{fields:{date:['date','order_date','sale_date','invoice_date','day','timestamp','period','ds'],product:['product','sku','item','item_name','product_name','product_id','material','part'],quantity:['quantity','qty','actual','units','units_sold','demand','sales','sold','order_qty']},label:{date:'date',product:'product',quantity:'quantity'}},
+    inventory:{fields:{product:['product','sku','item','item_name','product_name','product_id','material','part'],on_hand:['on_hand','onhand','stock','inventory','qty_on_hand','quantity_on_hand','current_stock','available']},label:{product:'product',on_hand:'on hand'}},
+    suppliers:{fields:{supplier:['supplier','vendor','supplier_name','vendor_name'],otif:['otif','otif_rate','on_time_in_full','on_time_rate'],avg_lead_time:['avg_lead_time','average_lead_time','lead_time','lead_time_days','leadtime']},label:{supplier:'supplier',otif:'OTIF',avg_lead_time:'average lead time'}}
+  };
+  var TEMPLATES={
+    demand:'date,product,quantity\n2026-01-01,Aurora Pro,412\n2026-01-02,Aurora Pro,398\n2026-01-01,Nimbus Lite,287\n2026-01-02,Nimbus Lite,301\n',
+    inventory:'product,on_hand,reorder_point,safety_stock,unit_cost,supplier\nAurora Pro,540,310,90,42.50,Nordwind\nNimbus Lite,120,260,70,18.75,Kairos\n',
+    suppliers:'supplier,otif,avg_lead_time,quality_score,cost_index\nNordwind,0.94,8.5,96,1.02\nKairos,0.82,14,88,0.94\n'
+  };
+
+  function norm(s){return String(s).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')}
+
+  // Minimal CSV parser: quoted fields, escaped quotes, CRLF, comma or semicolon
+  function parseCSV(text){
+    text=text.replace(/^\uFEFF/,'');
+    var firstLine=text.split(/\r?\n/)[0]||'';
+    var sep=(firstLine.split(';').length>firstLine.split(',').length)?';':',';
+    var rows=[],row=[],f='',q=false;
+    for(var i=0;i<text.length;i++){
+      var c=text[i];
+      if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+      else if(c==='"')q=true;
+      else if(c===sep){row.push(f);f=''}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+      else f+=c;
+    }
+    if(f!==''||row.length){row.push(f);rows.push(row)}
+    return rows.filter(function(r){return r.some(function(x){return x.trim()!==''})});
+  }
+
+  function renderPreview(box,rows){
+    box.textContent='';
+    var t=document.createElement('table'),head=document.createElement('tr');
+    rows[0].forEach(function(h){var th=document.createElement('th');th.textContent=h;head.appendChild(th)});
+    t.appendChild(head);
+    rows.slice(1,6).forEach(function(r){var tr=document.createElement('tr');rows[0].forEach(function(_,i){var td=document.createElement('td');td.textContent=r[i]===undefined?'':r[i];tr.appendChild(td)});t.appendChild(tr)});
+    box.appendChild(t);box.hidden=false;
+  }
+
+  function handleFile(slot,file){
+    var kind=slot.dataset.kind,status=slot.querySelector('.status'),box=slot.querySelector('.preview');
+    status.className='status';box.hidden=true;
+    if(!file)return;
+    if(!/\.csv$/i.test(file.name)&&file.type!=='text/csv'){status.className='status bad';status.textContent='This is not a CSV file. Export your data as CSV and try again.';return}
+    var reader=new FileReader();
+    reader.onerror=function(){status.className='status bad';status.textContent='The file could not be read.'};
+    reader.onload=function(){
+      var rows=parseCSV(String(reader.result));
+      if(rows.length<2){status.className='status bad';status.textContent='No data rows found. The file needs a header row and at least one data row.';return}
+      var cols=rows[0].map(norm),spec=SPEC[kind],missing=[],found=[];
+      Object.keys(spec.fields).forEach(function(k){
+        var hit=spec.fields[k].some(function(a){return cols.indexOf(a)>-1});
+        (hit?found:missing).push(spec.label[k]);
+      });
+      var base=file.name+': '+(rows.length-1).toLocaleString()+' rows, '+rows[0].length+' columns. ';
+      if(missing.length){status.className='status bad';status.textContent=base+'No match for: '+missing.join(', ')+'. You can map columns manually in the app.'}
+      else{status.className='status ok';status.textContent=base+'All required columns found.'}
+      renderPreview(box,rows);
+    };
+    reader.readAsText(file);
+  }
+
+  document.querySelectorAll('.slot').forEach(function(slot){
+    var input=slot.querySelector('input'),drop=slot.querySelector('.drop');
+    input.addEventListener('change',function(){handleFile(slot,input.files[0])});
+    ['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
+    ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')})});
+    drop.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f){try{input.files=e.dataTransfer.files}catch(_){}handleFile(slot,f)}});
+    slot.querySelector('.tpl').addEventListener('click',function(){
+      var kind=slot.dataset.kind,blob=new Blob([TEMPLATES[kind]],{type:'text/csv'}),a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download='aidin_'+kind+'_template.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);
+    });
+  });
+})();
+</script>
+</body>
+</html>
